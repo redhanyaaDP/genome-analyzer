@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenomeAnalyzer — DNA Pattern Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#050a0e;--bg2:#0a1018;--bg3:#0e1822;
+  --panel:#0d1f2d;--panel2:#112535;
+  --border:#1a3a50;--border-bright:#1e5a7a;
+  --accent:#00d4ff;--accent2:#00ff9d;--accent3:#ff6b35;--accent4:#a855f7;
+  --text:#c8e6f5;--text-dim:#5a8aaa;--text-bright:#ffffff;
+  --mono:'Share Tech Mono',monospace;--sans:'Outfit',sans-serif;
+  --glow:0 0 20px rgba(0,212,255,0.3);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 20%,rgba(0,212,255,0.05) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(168,85,247,0.04) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 24px 80px;}
+
+/* HEADER */
+header{padding:32px 0 28px;border-bottom:1px solid var(--border);margin-bottom:40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.logo-area{display:flex;align-items:center;gap:16px;}
+.logo-icon{width:52px;height:52px;border:2px solid var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:var(--glow),inset 0 0 20px rgba(0,212,255,0.1);animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:var(--glow),inset 0 0 20px rgba(0,212,255,0.1);}50%{box-shadow:0 0 40px rgba(0,212,255,0.5),inset 0 0 30px rgba(0,212,255,0.2);}}
+.logo-text h1{font-size:24px;font-weight:800;color:var(--text-bright);letter-spacing:-0.5px;}
+.logo-text p{font-size:11px;color:var(--text-dim);font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.status-pill{background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);color:var(--accent2);font-family:var(--mono);font-size:11px;padding:6px 14px;border-radius:20px;display:flex;align-items:center;gap:6px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+/* AUTH */
+.auth-area{display:flex;align-items:center;gap:8px;}
+.auth-btn{padding:8px 16px;border-radius:8px;font-family:var(--mono);font-size:11px;letter-spacing:1px;cursor:pointer;transition:0.2s;border:1px solid;}
+.btn-outline{background:transparent;border-color:var(--border-bright);color:var(--text-dim);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-fill{background:rgba(0,212,255,0.12);border-color:var(--accent);color:var(--accent);}
+.btn-fill:hover{background:rgba(0,212,255,0.22);}
+.btn-danger{background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:var(--accent3);}
+.btn-danger:hover{background:rgba(255,107,53,0.2);}
+.user-pill{background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);color:var(--accent2);font-family:var(--mono);font-size:11px;padding:7px 12px;border-radius:8px;display:flex;align-items:center;gap:6px;}
+
+/* AUTH MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;justify-content:center;align-items:center;backdrop-filter:blur(6px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--panel);border:1px solid var(--border-bright);border-radius:16px;padding:32px;width:360px;position:relative;animation:popIn 0.25s ease;}
+@keyframes popIn{from{transform:scale(0.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-box h2{font-size:20px;font-weight:800;color:var(--text-bright);margin-bottom:6px;}
+.modal-box p{font-size:13px;color:var(--text-dim);margin-bottom:24px;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;}
+.modal-close:hover{color:var(--text-bright);}
+.modal-tabs{display:flex;margin-bottom:24px;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.modal-tab{flex:1;padding:9px;background:transparent;border:none;color:var(--text-dim);font-family:var(--mono);font-size:12px;cursor:pointer;transition:0.2s;letter-spacing:1px;}
+.modal-tab.active{background:rgba(0,212,255,0.12);color:var(--accent);}
+.modal-field{margin-bottom:14px;}
+.modal-field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+.modal-field input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:var(--mono);font-size:13px;padding:10px 14px;outline:none;transition:0.2s;}
+.modal-field input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,255,0.12);}
+.modal-submit{width:100%;padding:12px;background:linear-gradient(135deg,rgba(0,212,255,0.18),rgba(0,255,157,0.1));border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:13px;letter-spacing:2px;border-radius:8px;cursor:pointer;transition:0.2s;margin-top:4px;}
+.modal-submit:hover{color:var(--text-bright);}
+.modal-msg{font-family:var(--mono);font-size:12px;margin-top:10px;text-align:center;}
+.modal-msg.err{color:var(--accent3);}
+.modal-msg.ok{color:var(--accent2);}
+
+/* INPUT PANEL */
+.input-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:32px;margin-bottom:24px;position:relative;overflow:hidden;}
+.input-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-label::before{content:'//';opacity:0.5;}
+.seq-grid{display:grid;gap:10px;margin-bottom:16px;}
+.seq-row{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;}
+.seq-label{font-family:var(--mono);font-size:12px;color:var(--accent);text-align:center;background:rgba(0,212,255,0.08);border:1px solid var(--border);border-radius:6px;padding:10px 6px;}
+.seq-input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:var(--mono);font-size:13px;padding:10px 14px;letter-spacing:1px;outline:none;transition:0.2s;width:100%;}
+.seq-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,255,0.12);}
+.seq-input::placeholder{color:var(--text-dim);letter-spacing:0;}
+.remove-seq{background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.3);color:var(--accent3);border-radius:6px;width:34px;height:34px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:0.2s;flex-shrink:0;}
+.remove-seq:hover{background:rgba(255,107,53,0.22);}
+.add-seq-btn{background:rgba(0,212,255,0.06);border:1px dashed var(--border-bright);color:var(--accent);border-radius:8px;padding:10px;width:100%;cursor:pointer;font-family:var(--mono);font-size:13px;transition:0.2s;letter-spacing:1px;}
+.add-seq-btn:hover{background:rgba(0,212,255,0.12);border-color:var(--accent);}
+.options-row{display:grid;grid-template-columns:1fr auto;gap:16px;margin-top:18px;align-items:end;}
+.form-group{display:flex;flex-direction:column;gap:7px;}
+.form-group label{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);}
+.pattern-input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:var(--mono);font-size:14px;padding:11px 16px;letter-spacing:2px;outline:none;transition:0.2s;}
+.pattern-input:focus{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(0,255,157,0.12);}
+.algo-select{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:var(--mono);font-size:13px;padding:11px 14px;outline:none;cursor:pointer;min-width:176px;}
+
+/* DISPLAY CHECKBOXES */
+.display-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-top:18px;}
+.display-panel-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.display-panel-title div{display:flex;gap:8px;}
+.display-panel-title button{background:none;border:none;color:var(--accent);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:1px;}
+.checkbox-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.cb-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(0,212,255,0.03);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:0.2s;}
+.cb-item:hover{border-color:var(--border-bright);background:rgba(0,212,255,0.06);}
+.cb-item input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin-top:2px;flex-shrink:0;cursor:pointer;}
+.cb-item.checked{border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.07);}
+.cb-text{display:flex;flex-direction:column;gap:3px;}
+.cb-name{font-family:var(--mono);font-size:12px;color:var(--text-bright);}
+.cb-desc{font-size:11px;color:var(--text-dim);line-height:1.5;}
+
+/* ANALYZE BUTTON */
+.analyze-btn{margin-top:20px;width:100%;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,255,157,0.1));border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:14px;letter-spacing:3px;text-transform:uppercase;padding:16px;border-radius:10px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.analyze-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.2),transparent);transition:0.5s;}
+.analyze-btn:hover::before{left:100%;}
+.analyze-btn:hover{background:linear-gradient(135deg,rgba(0,212,255,0.25),rgba(0,255,157,0.15));box-shadow:var(--glow);color:var(--text-bright);}
+.analyze-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.analyze-btn.loading{animation:shimmer 1.5s ease-in-out infinite;}
+@keyframes shimmer{0%,100%{opacity:1;}50%{opacity:0.6;}}
+
+/* LOADER */
+.loader{display:none;text-align:center;padding:52px;}
+.dna-loader{display:inline-flex;gap:6px;align-items:center;margin-bottom:18px;}
+.dna-bar{width:4px;height:40px;background:var(--accent);border-radius:2px;animation:dnaAnim 1s ease-in-out infinite;}
+.dna-bar:nth-child(1){animation-delay:0s;}.dna-bar:nth-child(2){animation-delay:0.1s;background:var(--accent2);}.dna-bar:nth-child(3){animation-delay:0.2s;}.dna-bar:nth-child(4){animation-delay:0.3s;background:var(--accent4);}.dna-bar:nth-child(5){animation-delay:0.4s;}.dna-bar:nth-child(6){animation-delay:0.5s;background:var(--accent2);}.dna-bar:nth-child(7){animation-delay:0.6s;}
+@keyframes dnaAnim{0%,100%{transform:scaleY(0.4);opacity:0.5;}50%{transform:scaleY(1);opacity:1;}}
+.loader p{font-family:var(--mono);font-size:13px;color:var(--text-dim);letter-spacing:2px;}
+
+/* RESULTS */
+#results{display:none;}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.results-header h2{font-size:19px;font-weight:700;color:var(--text-bright);}
+.results-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.action-btn{padding:8px 16px;border-radius:7px;font-family:var(--mono);font-size:11px;letter-spacing:1px;cursor:pointer;transition:0.2s;border:1px solid;display:flex;align-items:center;gap:6px;}
+.btn-download{background:rgba(0,255,157,0.08);border-color:rgba(0,255,157,0.3);color:var(--accent2);}
+.btn-download:hover{background:rgba(0,255,157,0.16);}
+.btn-clear{background:transparent;border-color:var(--border);color:var(--text-dim);}
+.btn-clear:hover{border-color:var(--accent3);color:var(--accent3);}
+.optimal-banner{background:linear-gradient(135deg,rgba(0,255,157,0.08),rgba(0,212,255,0.05));border:1px solid rgba(0,255,157,0.25);border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.optimal-banner .icon{font-size:20px;}
+.optimal-banner .text p:first-child{font-size:10px;font-family:var(--mono);color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;}
+.optimal-banner .text strong{font-size:15px;color:var(--accent2);font-family:var(--mono);}
+.result-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:18px;}
+.result-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:0.2s;animation:fadeUp 0.4s ease both;}
+.result-card:hover{border-color:var(--border-bright);box-shadow:0 4px 28px rgba(0,212,255,0.08);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.card-icon{font-size:17px;}.card-title{font-weight:600;font-size:13px;color:var(--text-bright);}
+.card-badge{margin-left:auto;font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+.badge-green{background:rgba(0,255,157,0.1);color:var(--accent2);border:1px solid rgba(0,255,157,0.2);}
+.badge-orange{background:rgba(255,107,53,0.1);color:var(--accent3);border:1px solid rgba(255,107,53,0.2);}
+.badge-purple{background:rgba(168,85,247,0.1);color:var(--accent4);border:1px solid rgba(168,85,247,0.2);}
+.card-body{padding:18px;}
+.card-explain{font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:14px;padding:10px 12px;background:rgba(0,212,255,0.03);border-left:2px solid rgba(0,212,255,0.2);border-radius:0 6px 6px 0;}
+.data-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;}
+.data-table th{background:rgba(0,212,255,0.08);color:var(--accent);padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:10px;letter-spacing:1px;}
+.data-table td{padding:8px 12px;border-bottom:1px solid rgba(26,58,80,0.5);color:var(--text);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(0,212,255,0.04);}
+.data-table .total-row td{color:var(--accent2);font-weight:600;border-top:1px solid var(--border);}
+.highlight{color:var(--accent2);font-weight:600;}
+.index-tag{display:inline-block;background:rgba(0,212,255,0.12);border:1px solid rgba(0,212,255,0.25);color:var(--accent);font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;margin:2px;}
+.not-found{color:var(--text-dim);font-family:var(--mono);font-size:12px;font-style:italic;}
+.detect-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(26,58,80,0.4);}
+.detect-row:last-child{border-bottom:none;}
+.detect-codon{font-family:var(--mono);font-size:11px;background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);color:var(--accent2);padding:3px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0;}
+.detect-name{font-size:12px;color:var(--text);line-height:1.5;}
+.detect-virus .detect-codon{background:rgba(255,107,53,0.08);border-color:rgba(255,107,53,0.2);color:var(--accent3);}
+.protein-chain{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0;}
+.aa-chip{font-family:var(--mono);font-size:12px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid;font-weight:600;}
+.aa-nonpolar{background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.2);color:var(--accent);}
+.aa-polar{background:rgba(0,255,157,0.08);border-color:rgba(0,255,157,0.2);color:var(--accent2);}
+.aa-basic{background:rgba(168,85,247,0.08);border-color:rgba(168,85,247,0.2);color:var(--accent4);}
+.aa-acidic{background:rgba(255,107,53,0.08);border-color:rgba(255,107,53,0.2);color:var(--accent3);}
+.aa-stop{background:rgba(255,0,0,0.08);border-color:rgba(255,0,0,0.2);color:#ff4444;}
+.aa-start{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.2);color:#ffd700;}
+.approx-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(26,58,80,0.3);}
+.approx-row:last-child{border-bottom:none;}
+.mm-badge{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);color:var(--accent4);white-space:nowrap;flex-shrink:0;}
+.approx-info{font-family:var(--mono);font-size:12px;color:var(--text-dim);}
+
+/* HISTORY */
+.history-panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;margin-bottom:24px;overflow:hidden;}
+.history-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:0.2s;}
+.history-head:hover{background:rgba(0,212,255,0.03);}
+.history-head-left{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--accent);}
+.history-head-right{display:flex;align-items:center;gap:8px;}
+.history-toggle{font-size:12px;color:var(--text-dim);font-family:var(--mono);}
+.history-body{display:none;padding:16px 20px;}
+.history-body.open{display:block;}
+.history-item{padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:0.2s;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.history-item:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+.history-item:last-child{margin-bottom:0;}
+.hi-info{display:flex;flex-direction:column;gap:3px;}
+.hi-pattern{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;}
+.hi-meta{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+.hi-time{font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:right;flex-shrink:0;}
+.history-empty{font-family:var(--mono);font-size:12px;color:var(--text-dim);text-align:center;padding:20px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:#0d1f2d;border:1px solid rgba(255,107,53,0.5);color:var(--accent3);font-family:var(--mono);font-size:12px;padding:12px 18px;border-radius:10px;z-index:999;display:none;box-shadow:0 4px 24px rgba(255,107,53,0.2);max-width:380px;animation:slideIn 0.3s ease;}
+.toast.success{border-color:rgba(0,255,157,0.4);color:var(--accent2);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px;}
+
+@media(max-width:768px){
+  .result-cards{grid-template-columns:1fr;}
+  .options-row{grid-template-columns:1fr;}
+  .seq-row{grid-template-columns:48px 1fr auto;}
+  header{flex-direction:column;align-items:flex-start;}
+  .checkbox-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">🧬</div>
+      <div class="logo-text">
+        <h1>GenomeAnalyzer</h1>
+        <p>DNA Pattern Intelligence System</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill"><div class="status-dot"></div>SYSTEM ONLINE</div>
+      <div class="auth-area" id="authArea">
+        <button class="auth-btn btn-outline" onclick="openAuthModal('login')">LOGIN</button>
+        <button class="auth-btn btn-fill" onclick="openAuthModal('signup')">SIGN UP</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <h2>Welcome</h2>
+      <p>Sign in to save and access your search history across sessions.</p>
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">LOGIN</button>
+        <button class="modal-tab" id="tabSignup" onclick="switchTab('signup')">SIGN UP</button>
+      </div>
+      <div class="modal-field"><label>Email</label><input type="email" id="authEmail" placeholder="you@example.com"></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="authPassword" placeholder="••••••••"></div>
+      <button class="modal-submit" id="authSubmit" onclick="handleAuth()">LOGIN</button>
+      <div class="modal-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="history-panel">
+    <div class="history-head" onclick="toggleHistory()">
+      <div class="history-head-left">📋 <span id="historyLabel">SEARCH HISTORY</span></div>
+      <div class="history-head-right">
+        <button class="auth-btn btn-danger" id="clearHistBtn" onclick="clearHistory(event)" style="display:none;font-size:10px;padding:5px 10px;">CLEAR</button>
+        <span class="history-toggle" id="historyToggleIcon">▼</span>
+      </div>
+    </div>
+    <div class="history-body" id="historyBody">
+      <div class="history-empty" id="historyEmpty">No searches yet. Run your first analysis above.</div>
+    </div>
+  </div>
+
+  <!-- INPUT PANEL -->
+  <div class="input-panel">
+    <div class="section-label">Genome Input</div>
+    <div class="seq-grid" id="seqGrid">
+      <div class="seq-row" data-idx="0">
+        <div class="seq-label">SEQ 1</div>
+        <input type="text" class="seq-input" placeholder="Enter DNA sequence (A, T, G, C only)…" spellcheck="false" autocomplete="off">
+        <button class="remove-seq" onclick="removeSeq(this)" title="Remove">✕</button>
+      </div>
+    </div>
+    <button class="add-seq-btn" onclick="addSeq()">+ ADD SEQUENCE</button>
+
+    <div class="options-row">
+      <div class="form-group" style="flex:1">
+        <label>Search Pattern</label>
+        <input type="text" class="pattern-input" id="pattern" placeholder="e.g. ATGCGT" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Algorithm</label>
+        <select class="algo-select" id="algorithm">
+          <option value="4">All Algorithms</option>
+          <option value="1">Naive</option>
+          <option value="2">KMP</option>
+          <option value="3">Rabin-Karp</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- DISPLAY CHECKBOXES -->
+    <div class="display-panel">
+      <div class="display-panel-title">
+        <span>// SELECT RESULTS TO DISPLAY</span>
+        <div>
+          <button onclick="selectAllCB(true)">SELECT ALL</button>
+          <button onclick="selectAllCB(false)">CLEAR ALL</button>
+        </div>
+      </div>
+      <div class="checkbox-grid" id="checkboxGrid"></div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">⟶ RUN GENOME ANALYSIS</button>
+  </div>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="dna-loader">
+      <div class="dna-bar"></div><div class="dna-bar"></div><div class="dna-bar"></div>
+      <div class="dna-bar"></div><div class="dna-bar"></div><div class="dna-bar"></div>
+      <div class="dna-bar"></div>
+    </div>
+    <p>PROCESSING GENOME DATA…</p>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="results-header">
+      <h2>Analysis Results</h2>
+      <div class="results-actions">
+        <button class="action-btn btn-download" onclick="downloadPDF()">⬇ DOWNLOAD PDF</button>
+        <button class="action-btn btn-clear" onclick="clearResults()">✕ CLEAR</button>
+      </div>
+    </div>
+    <div class="optimal-banner" id="optimalBanner" style="display:none;">
+      <div class="icon">⚡</div>
+      <div class="text"><p>Optimal Algorithm</p><strong id="optimalText">—</strong></div>
+    </div>
+    <div class="result-cards" id="resultCards"></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   MODULES — checkboxes + descriptions
+============================================================ */
+const MODULES = [
+  { key:"patternMatch", icon:"🔍", label:"Pattern Match",
+    desc:"Searches each genome sequence for the exact pattern and reports all positions (indices) where it occurs.",
+    badge:"POSITIONS", badgeClass:"badge-blue" },
+  { key:"timingTable", icon:"⏱", label:"Algorithm Timing",
+    desc:"Measures and compares execution time of each selected algorithm. Helps identify the fastest approach for your data.",
+    badge:"μs", badgeClass:"badge-blue" },
+  { key:"baseComposition", icon:"📊", label:"Base Composition",
+    desc:"Calculates the percentage of A, T, G, C in every sequence — a key indicator of GC content and sequence bias.",
+    badge:"A/T/G/C %", badgeClass:"badge-green" },
+  { key:"mutation", icon:"🧬", label:"Mutation Analysis",
+    desc:"Compares all sequences against the first (reference) sequence and flags positions with nucleotide mismatches (SNPs).",
+    badge:"SNP", badgeClass:"badge-orange" },
+  { key:"codon", icon:"🔬", label:"Codon Translation",
+    desc:"Translates the first sequence into an amino acid chain using the standard genetic code. Each codon (3 bases) maps to one amino acid.",
+    badge:"PROTEIN", badgeClass:"badge-purple" },
+  { key:"motif", icon:"🔎", label:"Motif Detection",
+    desc:"Scans for known biological motifs — promoters, transcription factor binding sites, restriction enzyme sites, and structural elements.",
+    badge:"MOTIFS", badgeClass:"badge-green" },
+  { key:"virus", icon:"🦠", label:"Virus Signatures",
+    desc:"Checks the sequence against a database of known viral signatures including SARS-CoV, HIV, Dengue, Ebola, and others.",
+    badge:"VIRAL", badgeClass:"badge-orange" },
+  { key:"approx", icon:"〜", label:"Approximate Matches",
+    desc:"Finds near-matches to your pattern allowing up to 3 mismatches. Useful for detecting variants, mutations, or fuzzy sequence alignments.",
+    badge:"≤3 mm", badgeClass:"badge-purple" },
+];
+
+const cbState = {};
+MODULES.forEach(m => cbState[m.key] = true);
+
+function buildCheckboxes() {
+  const grid = document.getElementById("checkboxGrid");
+  grid.innerHTML = "";
+  MODULES.forEach(m => {
+    const label = document.createElement("label");
+    label.className = "cb-item" + (cbState[m.key] ? " checked" : "");
+    label.innerHTML = `
+      <input type="checkbox" ${cbState[m.key] ? "checked" : ""} onchange="toggleCB('${m.key}',this)">
+      <div class="cb-text">
+        <span class="cb-name">${m.icon} ${m.label}</span>
+        <span class="cb-desc">${m.desc}</span>
+      </div>`;
+    grid.appendChild(label);
+  });
+}
+
+function toggleCB(key, el) {
+  cbState[key] = el.checked;
+  el.closest(".cb-item").classList.toggle("checked", el.checked);
+}
+
+function selectAllCB(val) {
+  MODULES.forEach(m => cbState[m.key] = val);
+  buildCheckboxes();
+}
+
+buildCheckboxes();
+
+/* ============================================================
+   AUTH  (localStorage only — no server calls needed)
+============================================================ */
+let authToken = localStorage.getItem("ga_token") || null;
+let authEmail = localStorage.getItem("ga_email") || null;
+let authMode = "login";
+const sessionHistory = [];
+
+// Simple local user store in localStorage
+function getUsers() { return JSON.parse(localStorage.getItem("ga_users") || "{}"); }
+function saveUsers(u) { localStorage.setItem("ga_users", JSON.stringify(u)); }
+function getLoggedInHistory() { return JSON.parse(localStorage.getItem("ga_hist_" + authEmail) || "[]"); }
+function saveLoggedInHistory(h) { localStorage.setItem("ga_hist_" + authEmail, JSON.stringify(h)); }
+
+function updateAuthUI() {
+  const area = document.getElementById("authArea");
+  if (authToken && authEmail) {
+    area.innerHTML = `
+      <div class="user-pill">👤 ${authEmail.split("@")[0]}</div>
+      <button class="auth-btn btn-danger" onclick="doLogout()">LOGOUT</button>`;
+    document.getElementById("clearHistBtn").style.display = "";
+    renderLoggedInHistory();
+  } else {
+    area.innerHTML = `
+      <button class="auth-btn btn-outline" onclick="openAuthModal('login')">LOGIN</button>
+      <button class="auth-btn btn-fill" onclick="openAuthModal('signup')">SIGN UP</button>`;
+    document.getElementById("clearHistBtn").style.display = "none";
+    renderSessionHistory();
+  }
+}
+
+function openAuthModal(mode) {
+  authMode = mode;
+  document.getElementById("authModal").classList.add("show");
+  document.getElementById("authMsg").innerText = "";
+  document.getElementById("authEmail").value = "";
+  document.getElementById("authPassword").value = "";
+  switchTab(mode);
+}
+
+function closeAuthModal() { document.getElementById("authModal").classList.remove("show"); }
+
+function switchTab(mode) {
+  authMode = mode;
+  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+  document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
+  document.getElementById("authSubmit").innerText = mode === "login" ? "LOGIN" : "CREATE ACCOUNT";
+}
+
+function handleAuth() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const msg = document.getElementById("authMsg");
+  if (!email || !password) { msg.className = "modal-msg err"; msg.innerText = "Please fill all fields."; return; }
+  if (!/\S+@\S+\.\S+/.test(email)) { msg.className = "modal-msg err"; msg.innerText = "Invalid email."; return; }
+
+  const users = getUsers();
+
+  if (authMode === "signup") {
+    if (users[email]) { msg.className = "modal-msg err"; msg.innerText = "Account already exists."; return; }
+    users[email] = password;
+    saveUsers(users);
+    msg.className = "modal-msg ok"; msg.innerText = "Account created! Logging in…";
+  } else {
+    if (!users[email]) { msg.className = "modal-msg err"; msg.innerText = "Account not found."; return; }
+    if (users[email] !== password) { msg.className = "modal-msg err"; msg.innerText = "Incorrect password."; return; }
+  }
+
+  authToken = "local_" + Date.now();
+  authEmail = email;
+  localStorage.setItem("ga_token", authToken);
+  localStorage.setItem("ga_email", authEmail);
+  msg.className = "modal-msg ok"; msg.innerText = "Logged in!";
+  setTimeout(() => { closeAuthModal(); updateAuthUI(); }, 700);
+}
+
+function doLogout() {
+  authToken = null; authEmail = null;
+  localStorage.removeItem("ga_token"); localStorage.removeItem("ga_email");
+  updateAuthUI();
+}
+
+/* ============================================================
+   HISTORY
+============================================================ */
+let historyOpen = false;
+
+function toggleHistory() {
+  historyOpen = !historyOpen;
+  document.getElementById("historyBody").classList.toggle("open", historyOpen);
+  document.getElementById("historyToggleIcon").innerText = historyOpen ? "▲" : "▼";
+}
+
+function renderLoggedInHistory() {
+  renderHistory(getLoggedInHistory(), true);
+}
+
+function renderSessionHistory() {
+  renderHistory(sessionHistory, false);
+}
+
+function renderHistory(items, isLoggedIn) {
+  const body = document.getElementById("historyBody");
+  document.getElementById("historyLabel").innerText =
+    (isLoggedIn ? "SEARCH HISTORY" : "SESSION HISTORY") + ` (${items.length})`;
+  const empty = document.getElementById("historyEmpty");
+  body.querySelectorAll(".history-item").forEach(el => el.remove());
+  if (!items.length) { empty.style.display = "block"; return; }
+  empty.style.display = "none";
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "history-item";
+    const d = new Date(item.timestamp);
+    const timeStr = d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    div.innerHTML = `
+      <div class="hi-info">
+        <span class="hi-pattern">Pattern: ${item.pattern}</span>
+        <span class="hi-meta">${item.sequences.length} seq · ${["","Naive","KMP","Rabin-Karp","All"][item.algorithm] || "All"}</span>
+      </div>
+      <span class="hi-time">${timeStr}</span>`;
+    div.onclick = () => restoreFromHistory(item);
+    body.appendChild(div);
+  });
+}
+
+function addToHistory(entry) {
+  if (authEmail) {
+    const h = getLoggedInHistory();
+    h.unshift(entry);
+    if (h.length > 50) h.pop();
+    saveLoggedInHistory(h);
+    renderLoggedInHistory();
+  } else {
+    sessionHistory.unshift(entry);
+    if (sessionHistory.length > 20) sessionHistory.pop();
+    renderSessionHistory();
+  }
+}
+
+function restoreFromHistory(item) {
+  const grid = document.getElementById("seqGrid");
+  grid.innerHTML = ""; seqCount = 0;
+  item.sequences.forEach(seq => {
+    seqCount++;
+    const row = document.createElement("div");
+    row.className = "seq-row"; row.dataset.idx = seqCount - 1;
+    row.innerHTML = `<div class="seq-label">SEQ ${seqCount}</div>
+      <input type="text" class="seq-input" value="${seq}" spellcheck="false" autocomplete="off">
+      <button class="remove-seq" onclick="removeSeq(this)" title="Remove">✕</button>`;
+    grid.appendChild(row);
+  });
+  document.getElementById("pattern").value = item.pattern;
+  document.getElementById("algorithm").value = item.algorithm;
+  lastResultData = item.result;
+  lastResultMeta = { sequences: item.sequences, pattern: item.pattern, algorithm: item.algorithm };
+  renderResults(item.result, item.sequences, item.pattern);
+  document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+}
+
+function clearHistory(e) {
+  e.stopPropagation();
+  if (authEmail) {
+    saveLoggedInHistory([]);
+    renderLoggedInHistory();
+  } else {
+    sessionHistory.length = 0;
+    renderSessionHistory();
+  }
+}
+
+/* ============================================================
+   SEQUENCES
+============================================================ */
+let seqCount = 1;
+
+function addSeq() {
+  if (seqCount >= 10) { showToast("Maximum 10 sequences allowed"); return; }
+  seqCount++;
+  const grid = document.getElementById("seqGrid");
+  const row = document.createElement("div");
+  row.className = "seq-row"; row.dataset.idx = seqCount - 1;
+  row.innerHTML = `<div class="seq-label">SEQ ${seqCount}</div>
+    <input type="text" class="seq-input" placeholder="Enter DNA sequence…" spellcheck="false" autocomplete="off">
+    <button class="remove-seq" onclick="removeSeq(this)" title="Remove">✕</button>`;
+  grid.appendChild(row);
+}
+
+function removeSeq(btn) {
+  const rows = document.querySelectorAll(".seq-row");
+  if (rows.length <= 1) { showToast("At least one sequence required"); return; }
+  btn.closest(".seq-row").remove();
+  document.querySelectorAll(".seq-row").forEach((r, i) => {
+    r.querySelector(".seq-label").innerText = `SEQ ${i + 1}`;
+    seqCount = i + 1;
+  });
+}
+
+/* ============================================================
+   ANALYZE
+============================================================ */
+let lastResultData = null;
+let lastResultMeta = {};
+
+async function analyze() {
+  const seqInputs = document.querySelectorAll(".seq-input");
+  const pattern = document.getElementById("pattern").value.trim().toUpperCase();
+  const algorithm = document.getElementById("algorithm").value;
+  const sequences = [];
+
+  for (const inp of seqInputs) {
+    const v = inp.value.trim().toUpperCase();
+    if (!v) { showToast("All sequence fields must be filled"); return; }
+    if (!/^[ATGC]+$/.test(v)) { showToast(`Invalid DNA: "${v}" — only A, T, G, C allowed`); return; }
+    sequences.push(v);
+  }
+  if (!pattern) { showToast("Please enter a search pattern"); return; }
+  if (!/^[ATGC]+$/.test(pattern)) { showToast("Pattern must contain only A, T, G, C"); return; }
+
+  const btn = document.getElementById("analyzeBtn");
+  btn.disabled = true; btn.classList.add("loading"); btn.innerText = "⟳ ANALYZING…";
+  document.getElementById("loader").style.display = "block";
+  document.getElementById("results").style.display = "none";
+
+  try {
+    const res = await fetch("http://localhost:3000/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sequences, pattern, algorithm: parseInt(algorithm) })
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.error || "Analysis failed");
+
+    lastResultData = json.data;
+    lastResultMeta = { sequences, pattern, algorithm: parseInt(algorithm) };
+
+    addToHistory({ id: Date.now(), timestamp: new Date().toISOString(), sequences, pattern, algorithm: parseInt(algorithm), result: json.data });
+    renderResults(json.data, sequences, pattern);
+  } catch (err) {
+    showToast("Error: " + err.message);
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading"); btn.innerText = "⟶ RUN GENOME ANALYSIS";
+    document.getElementById("loader").style.display = "none";
+  }
+}
+
+/* ============================================================
+   RENDER
+============================================================ */
+function renderResults(data, sequences, pattern) {
+  const container = document.getElementById("resultCards");
+  container.innerHTML = "";
+
+  const optMatch = (data._raw || "").match(/Optimal Algorithm:\s*(.+)/);
+  if (optMatch) {
+    document.getElementById("optimalText").innerText = optMatch[1].trim();
+    document.getElementById("optimalBanner").style.display = "flex";
+  } else {
+    document.getElementById("optimalBanner").style.display = "none";
+  }
+
+  // approx always last
+  const orderedKeys = ["patternMatch","timingTable","baseComposition","mutation","codon","motif","virus","approx"];
+  const cards = [];
+  orderedKeys.forEach(key => {
+    if (!cbState[key]) return;
+    const mod = MODULES.find(m => m.key === key);
+    if (!mod) return;
+    const inner = buildCardInner(key, data[key], data, pattern);
+    if (!inner) return;
+    let bodyHTML = `<div class="card-explain">${mod.desc}</div>` + inner;
+    cards.push(makeCard(mod.icon, mod.label, mod.badge, mod.badgeClass, bodyHTML));
+  });
+
+  cards.forEach((el, i) => { el.style.animationDelay = `${i * 0.06}s`; container.appendChild(el); });
+  document.getElementById("results").style.display = "block";
+  document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function makeCard(icon, title, badgeLabel, badgeClass, bodyHTML) {
+  const div = document.createElement("div");
+  div.className = "result-card";
+  div.innerHTML = `
+    <div class="card-head">
+      <span class="card-icon">${icon}</span>
+      <span class="card-title">${title}</span>
+      ${badgeLabel ? `<span class="card-badge ${badgeClass}">${badgeLabel}</span>` : ""}
+    </div>
+    <div class="card-body">${bodyHTML}</div>`;
+  return div;
+}
+
+function buildCardInner(key, raw, data, pattern) {
+  switch(key) {
+    case "patternMatch": {
+      if (!raw) return `<p class='not-found'>No data</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      let html = "";
+      for (const line of lines) {
+        const m = line.match(/Sequence\s*(\d+)\s*:\s*(.*)/i);
+        if (m) {
+          const nums = m[2].trim();
+          html += `<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(26,58,80,0.4);">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);flex-shrink:0;padding-top:3px;">SEQ ${m[1]}</span>
+            <div>`;
+          if (nums === "Not Found") html += `<span class="not-found">No match found</span>`;
+          else nums.split(" ").filter(Boolean).forEach(idx => { html += `<span class="index-tag">${idx}</span>`; });
+          html += `</div></div>`;
+        }
+      }
+      return html || `<p class='not-found'>No data</p>`;
+    }
+    case "timingTable": {
+      if (!raw) return `<p class='not-found'>No timing data</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      let html = `<table class="data-table"><thead><tr>`;
+      lines.forEach((line, i) => {
+        if (i === 0) { line.split(/\s+/).filter(Boolean).forEach(h => { html += `<th>${h}</th>`; }); html += `</tr></thead><tbody>`; }
+        else {
+          const cols = line.split(/\t+/).filter(Boolean);
+          const isTotal = cols[0] && cols[0].toLowerCase().includes("total");
+          html += `<tr${isTotal ? ' class="total-row"' : ''}>`;
+          cols.forEach(c => { const v = c.trim(); html += `<td>${(!isNaN(parseFloat(v)) && v !== "-") ? parseFloat(v).toExponential(3) : v}</td>`; });
+          html += `</tr>`;
+        }
+      });
+      return html + `</tbody></table>`;
+    }
+    case "baseComposition": {
+      if (!raw) return `<p class='not-found'>No data</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      let html = `<table class="data-table"><thead><tr>`;
+      lines.forEach((line, i) => {
+        if (i === 0) { line.split(/\s+/).filter(Boolean).forEach(h => { html += `<th>${h}</th>`; }); html += `</tr></thead><tbody>`; }
+        else { const cols = line.split(/\s+/).filter(Boolean); html += `<tr>`; cols.forEach((c,ci) => { html += `<td>${ci>1?`<span class="highlight">${c}%</span>`:c}</td>`; }); html += `</tr>`; }
+      });
+      return html + `</tbody></table>`;
+    }
+    case "mutation": {
+      if (!raw) return `<p class='not-found'>Only one sequence — no comparison possible</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      if (!lines.length) return `<p class='not-found'>Only one sequence provided</p>`;
+      let html = "";
+      for (const line of lines) {
+        const m = line.match(/(Seq\d+\s+vs\s+Seq\d+)\s*:\s*(.*)/i);
+        if (m) {
+          const label = m[1].trim(), rest = m[2].trim();
+          const noMut = rest.includes("No mutations");
+          const countMatch = rest.match(/\((\d+)\s+mutation/);
+          html += `<div style="padding:10px 0;border-bottom:1px solid rgba(26,58,80,0.4);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-family:var(--mono);font-size:11px;color:var(--accent);">${label}</span>
+              ${countMatch?`<span class="card-badge badge-orange">${countMatch[1]} mutations</span>`:""}
+              ${noMut?`<span class="card-badge badge-green">IDENTICAL</span>`:""}
+            </div><div>`;
+          if (noMut) html += `<span class="not-found">No mutations detected</span>`;
+          else rest.replace(/\(\d+ mutations?\)/,"").trim().split(/\s+/).filter(Boolean).forEach(idx => { html += `<span class="index-tag">${idx}</span>`; });
+          html += `</div></div>`;
+        }
+      }
+      return html || `<p class='not-found'>No mutation data</p>`;
+    }
+    case "codon": {
+      if (!raw) return `<p class='not-found'>No protein translated</p>`;
+      const m = raw.match(/Protein:\s*([A-Z*]+)/i);
+      if (!m) return `<p class='not-found'>No protein translated</p>`;
+      const protein = m[1];
+      const classMap = {A:"nonpolar",V:"nonpolar",L:"nonpolar",I:"nonpolar",P:"nonpolar",F:"nonpolar",W:"nonpolar",M:"start",G:"nonpolar",S:"polar",T:"polar",C:"polar",Y:"polar",N:"polar",Q:"polar",D:"acidic",E:"acidic",K:"basic",R:"basic",H:"basic","*":"stop"};
+      let html = `<p style="font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-bottom:12px;">LENGTH: ${protein.replace("*","").length} amino acids</p>`;
+      html += `<div class="protein-chain">`;
+      for (const aa of protein) html += `<div class="aa-chip aa-${classMap[aa]||"nonpolar"}" title="${aa}">${aa}</div>`;
+      html += `</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent);">■ Nonpolar</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent2);">■ Polar</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent4);">■ Basic</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent3);">■ Acidic</span>
+        <span style="font-family:var(--mono);font-size:10px;color:#ffd700;">■ Start</span>
+        <span style="font-family:var(--mono);font-size:10px;color:#ff4444;">■ Stop</span>
+      </div>`;
+      return html;
+    }
+    case "motif": {
+      if (!raw) return `<p class='not-found'>No known motifs detected</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      if (!lines.length) return `<p class='not-found'>No known motifs detected</p>`;
+      let html = "";
+      for (const line of lines) {
+        const m = line.match(/Motif Found:\s*(\S+)\s*\((.+)\)/i);
+        if (m) html += `<div class="detect-row"><span class="detect-codon">${m[1]}</span><span class="detect-name">${m[2]}</span></div>`;
+      }
+      return html || `<p class='not-found'>No known motifs detected</p>`;
+    }
+    case "virus": {
+      if (!raw) return `<p class='not-found'>No viral signatures detected</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      if (!lines.length) return `<p class='not-found'>No viral signatures detected</p>`;
+      let html = "";
+      for (const line of lines) {
+        const m = line.match(/Virus Detected:\s*(\S+)\s*\[(.+)\]/i);
+        if (m) html += `<div class="detect-row detect-virus"><span class="detect-codon">${m[1]}</span><span class="detect-name">${m[2]}</span></div>`;
+      }
+      return html || `<p class='not-found'>No viral signatures detected</p>`;
+    }
+    case "approx": {
+      if (!raw) return `<p class='not-found'>No approximate matches found</p>`;
+      const lines = raw.split("\n").filter(l => l.trim());
+      if (!lines.length) return `<p class='not-found'>No approximate matches found</p>`;
+      let html = "";
+      for (const line of lines) {
+        const m = line.match(/Seq(\d+)\s+Index\s+(\d+)\s+\((\d+)\s+mismatch/i);
+        if (m) html += `<div class="approx-row"><span class="mm-badge">${m[3]} mm</span><span class="approx-info">SEQ ${m[1]} @ index ${m[2]}</span></div>`;
+      }
+      return html || `<p class='not-found'>No approximate matches found</p>`;
+    }
+    default: return null;
+  }
+}
+
+function clearResults() {
+  document.getElementById("results").style.display = "none";
+  document.getElementById("resultCards").innerHTML = "";
+  document.getElementById("optimalBanner").style.display = "none";
+  lastResultData = null;
+}
+
+/* ============================================================
+   PDF DOWNLOAD
+============================================================ */
+async function downloadPDF() {
+  if (!lastResultData) { showToast("No results to download"); return; }
+  showToast("⏳ Generating PDF…");
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageW = 210, pageH = 297, margin = 14;
+  let y = margin;
+
+  function checkPage(n=10){ if(y+n > pageH - margin){doc.addPage();doc.setFillColor(5,10,14); doc.rect(0,0,pageW,pageH,"F");y = margin;} }
+  function h2(t){ checkPage(9);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(0,220,150);doc.text(t,margin,y);y+=7; }
+  function body(t,ind=0){ checkPage(6);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(180,220,245);doc.splitTextToSize(t,pageW-margin*2-ind).forEach(l=>{checkPage(5);doc.text(l,margin+ind,y);y+=5;}); }
+  function mono(t,ind=0){ checkPage(6);doc.setFont("courier","normal");doc.setFontSize(8);doc.setTextColor(255,107,53);doc.splitTextToSize(t,pageW-margin*2-ind).forEach(l=>{checkPage(5);doc.text(l,margin+ind,y);y+=5;}); }
+  function divider(){ checkPage(4);doc.setDrawColor(26,58,80);doc.line(margin,y,pageW-margin,y);y+=4; }
+
+  doc.setFillColor(5,10,14); doc.rect(0,0,pageW,pageH,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.setTextColor(0,212,255);
+  doc.text("GenomeAnalyzer — Analysis Report", margin, y+6); y+=12;
+  doc.setFontSize(9); doc.setTextColor(90,138,170);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y); y+=5;
+  doc.text(`Pattern: ${lastResultMeta.pattern||"—"}   Sequences: ${lastResultMeta.sequences?.length||"—"}`, margin, y); y+=10;
+  divider();
+
+  MODULES.filter(m => cbState[m.key]).forEach(mod => {
+    const raw = lastResultData[mod.key];
+    h2(`${mod.icon} ${mod.label}`);
+    body(mod.desc); y+=2;
+    if (!raw) { body("No data available."); y+=4; divider(); return; }
+    if (mod.key === "codon") {
+      const pm = raw.match(/Protein:\s*([A-Z*]+)/i);
+      if (pm) { body(`Protein (${pm[1].replace("*","").length} aa):`); mono(pm[1]); }
+    } else {
+      raw.split("\n").filter(l=>l.trim()).forEach(line => mono(line.replace(/\t/g,"    ")));
+    }
+    y+=4; divider();
+  });
+
+  checkPage(8);
+  h2("Raw Output"); y+=2;
+  (lastResultData._raw||"").split("\n").forEach(line => mono(line));
+
+  doc.save(`GenomeAnalyzer_${lastResultMeta.pattern||"report"}_${Date.now()}.pdf`);
+  showToast("✅ PDF downloaded!", true);
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function showToast(msg, success=false) {
+  const t = document.getElementById("toast");
+  t.innerText = (success ? "" : "⚠ ") + msg;
+  t.className = "toast" + (success ? " success" : "");
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 4000);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener("keydown", e => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)) analyze(); });
+document.getElementById("authModal").onclick = function(e){ if(e.target===this) closeAuthModal(); };
+updateAuthUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Compiled C binaries
+dna_analyzer
+*.o
+*.out
+*.exe
+
+# Node
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# OS/editor junk
+.DS_Store
+*.swp
+.vscode/
+.idea/
